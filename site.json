@@ -1,0 +1,201 @@
+{
+ "name": "Harden-Check",
+ "slug": "harden-check",
+ "repo": "devadd2105-max/Harden-Check",
+ "tagline": "Checks a Linux machine's security settings and says how to close each open door",
+ "banner_tagline": "48 settings, each tied to the attack it stops",
+ "summary": "Harden-Check runs 48 checks across SSH, kernel settings, accounts, file permissions, services, the firewall, updates and logging, and maps every failed check to the MITRE ATT&CK technique it makes easier. Its SSH reader works out settings exactly as sshd does. Inspired by the CIS Benchmarks; not an official CIS assessment. It is the host-settings layer of a defence-in-depth set. Python 3.10+ with no other packages.",
+ "chips": [
+  "Host hardening",
+  "SSH",
+  "Kernel",
+  "CIS-inspired",
+  "Python stdlib only"
+ ],
+ "stats": [
+  {
+   "value": "19,000/19,000",
+   "label": "SSH settings match sshd -T",
+   "note": "1,000 held-out random configs"
+  },
+  {
+   "value": "1,047/1,050",
+   "label": "planted mistakes found",
+   "note": "500 held-out machines"
+  },
+  {
+   "value": "0/500",
+   "label": "machines with a wrong fail",
+   "note": "with harmless twists"
+  },
+  {
+   "value": "23",
+   "label": "fails on stock Ubuntu 24.04",
+   "note": "0 high, 8 medium"
+  }
+ ],
+ "sections": [
+  {
+   "id": "finds",
+   "title": "how it works",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Area",
+      "What it reads"
+     ],
+     "rows": [
+      [
+       "SSH",
+       "`sshd_config` the way sshd does: first value wins, `Include`, `Match`, built-in defaults, file and line for every answer"
+      ],
+      [
+       "Kernel",
+       "`sysctl.d` files in the order `sysctl --system` uses, or the live values in `/proc/sys`"
+      ],
+      [
+       "Accounts",
+       "empty passwords, extra user id 0, expiry, umask, PAM `nullok` and lockout, passwordless sudo"
+      ],
+      [
+       "Files and services",
+       "permissions on `/etc/shadow`, `sshd_config` and host keys, old services, firewall, automatic updates, audit logging"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "title": "run it",
+   "blocks": [
+    {
+     "type": "code",
+     "lines": [
+      "$ sudo python -m hardencheck",
+      "$ sudo python -m hardencheck --format alerts",
+      "$ python -m hardencheck /mnt/copy-of-server --no-live",
+      "$ sudo python -m hardencheck evaluate-sshd heldout"
+     ]
+    },
+    {
+     "type": "log",
+     "items": [
+      {
+       "tag": "warn",
+       "label": "MEDIUM",
+       "text": "SSH: Password sign-in is off. now: passwordauthentication yes (built-in default)"
+      },
+      {
+       "tag": "warn",
+       "label": "MEDIUM",
+       "text": "Accounts: Sign-in modules do not accept empty passwords. now: pam_unix.so has nullok"
+      },
+      {
+       "tag": "warn",
+       "label": "MEDIUM",
+       "text": "Firewall: no enabled ufw, nftables, iptables or firewalld configuration found"
+      },
+      {
+       "tag": "info",
+       "label": "LOW",
+       "text": "SSH: X11 forwarding is off. now: x11forwarding yes (/etc/ssh/sshd_config:99)"
+      },
+      {
+       "tag": "info",
+       "label": "SCORE",
+       "text": "stock Ubuntu 24.04 with openssh-server: 24 of 48 checks passed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "title": "results",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Held-out test",
+      "Result"
+     ],
+     "rows": [
+      [
+       "SSH reader vs `sshd -T`, 1,000 random configs",
+       "19,000 of 19,000 settings match"
+      ],
+      [
+       "Planted mistakes, 500 machines",
+       "1,047 of 1,050 found"
+      ],
+      [
+       "Machines with a wrong fail",
+       "0 of 500"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "The 3 misses were machines where two planted mistakes rewrote the same file, a simulator fault. The harmless twists include a risky SSH line placed after the safe one, which sshd ignores because the first value wins. 600 machines with damaged config files ran with **0** errors."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "honest limits",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Case",
+      "Weakness?",
+      "Said"
+     ],
+     "rows": [
+      [
+       "`Match` block turns tunnels back on",
+       "yes",
+       "pass"
+      ],
+      [
+       "sshd started with `-o PasswordAuthentication=yes`",
+       "yes",
+       "pass"
+      ],
+      [
+       "`nullok` in a PAM file pulled in by `@include`",
+       "yes",
+       "pass"
+      ],
+      [
+       "Passwordless sudo for `/bin/bash` only",
+       "yes",
+       "pass"
+      ],
+      [
+       "Firewall run by the cloud provider",
+       "no",
+       "fail"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "text": "It reads settings and does not test them, so anything overruled at run time is missed. **A pass means the setting is what the check looks for, not that the machine is safe.**"
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "safety",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Harden-Check only reads files and `/proc/sys` and never changes a setting. It never prints password hashes, only the names of accounts with an empty password field."
+    }
+   ]
+  }
+ ]
+}

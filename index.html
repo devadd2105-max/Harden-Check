@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harden-Check: Checks a Linux machine&#x27;s security settings and says how to close each open door</title>
+<meta name="description" content="Harden-Check runs 48 checks across SSH, kernel settings, accounts, file permissions, services, the firewall, updates and logging, and maps every failed check to the MITRE ATT&amp;CK technique it makes easier. Its SSH reader works out settings exactly as sshd does. Inspired by the CIS Benchmarks; not an official CIS assessment. It is the host-settings layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<meta name="author" content="Balamurugan Devadarshan">
+<meta name="theme-color" content="#060b1f">
+<meta property="og:title" content="Harden-Check: Checks a Linux machine&#x27;s security settings and says how to close each open door">
+<meta property="og:description" content="Harden-Check runs 48 checks across SSH, kernel settings, accounts, file permissions, services, the firewall, updates and logging, and maps every failed check to the MITRE ATT&amp;CK technique it makes easier. Its SSH reader works out settings exactly as sshd does. Inspired by the CIS Benchmarks; not an official CIS assessment. It is the host-settings layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/terminal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="who" href="https://devadd2105-max.github.io/"><span class="logo">BD</span><span><b>devadarshan</b>@sec:~/harden-check</span></a>
+  <nav class="nav" aria-label="On this page"><a href="#finds">how it works</a><a href="#run">run it</a><a href="#results">results</a><a href="#limits">honest limits</a><a href="#safety">safety</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="term">
+    <div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>~/harden-check — bash</span></div>
+    <div class="body">
+      <p class="prompt" aria-hidden="true"><b>$</b> ./harden-check --about<span class="cursor"></span></p>
+      <h1>Harden-Check</h1>
+      <p class="tagline">Checks a Linux machine's security settings and says how to close each open door</p>
+      <p class="summary">Harden-Check runs 48 checks across SSH, kernel settings, accounts, file permissions, services, the firewall, updates and logging, and maps every failed check to the MITRE ATT&amp;CK technique it makes easier. Its SSH reader works out settings exactly as sshd does. Inspired by the CIS Benchmarks; not an official CIS assessment. It is the host-settings layer of a defence-in-depth set. Python 3.10+ with no other packages.</p>
+      <ul class="chips" aria-label="ATT&amp;CK techniques and tools"><li>Host hardening</li><li>SSH</li><li>Kernel</li><li>CIS-inspired</li><li>Python stdlib only</li></ul>
+      <div class="actions">
+        <a class="btn pri" href="https://github.com/devadd2105-max/Harden-Check">View the code</a>
+        <a class="btn sec" href="#run">Run it</a>
+      </div>
+    </div>
+  </div>
+  <ul class="stats" aria-label="Key results"><li class="stat"><div class="v">19,000/19,000</div><div class="l">SSH settings match sshd -T</div><div class="n">1,000 held-out random configs</div></li><li class="stat"><div class="v">1,047/1,050</div><div class="l">planted mistakes found</div><div class="n">500 held-out machines</div></li><li class="stat"><div class="v">0/500</div><div class="l">machines with a wrong fail</div><div class="n">with harmless twists</div></li><li class="stat"><div class="v">23</div><div class="l">fails on stock Ubuntu 24.04</div><div class="n">0 high, 8 medium</div></li></ul>
+  <section id="finds" aria-labelledby="h-finds"><h2 id="h-finds">how it works</h2><div class="tbl"><table><thead><tr><th scope="col">Area</th><th scope="col">What it reads</th></tr></thead><tbody><tr><td>SSH</td><td><code>sshd_config</code> the way sshd does: first value wins, <code>Include</code>, <code>Match</code>, built-in defaults, file and line for every answer</td></tr><tr><td>Kernel</td><td><code>sysctl.d</code> files in the order <code>sysctl --system</code> uses, or the live values in <code>/proc/sys</code></td></tr><tr><td>Accounts</td><td>empty passwords, extra user id 0, expiry, umask, PAM <code>nullok</code> and lockout, passwordless sudo</td></tr><tr><td>Files and services</td><td>permissions on <code>/etc/shadow</code>, <code>sshd_config</code> and host keys, old services, firewall, automatic updates, audit logging</td></tr></tbody></table></div></section><section id="run" aria-labelledby="h-run"><h2 id="h-run">run it</h2><pre><code><span class="p">$ </span>sudo python -m hardencheck
+<span class="p">$ </span>sudo python -m hardencheck --format alerts
+<span class="p">$ </span>python -m hardencheck /mnt/copy-of-server --no-live
+<span class="p">$ </span>sudo python -m hardencheck evaluate-sshd heldout</code></pre><ul class="log"><li><span class="tag warn">MEDIUM</span><span>SSH: Password sign-in is off. now: passwordauthentication yes (built-in default)</span></li><li><span class="tag warn">MEDIUM</span><span>Accounts: Sign-in modules do not accept empty passwords. now: pam_unix.so has nullok</span></li><li><span class="tag warn">MEDIUM</span><span>Firewall: no enabled ufw, nftables, iptables or firewalld configuration found</span></li><li><span class="tag info">LOW</span><span>SSH: X11 forwarding is off. now: x11forwarding yes (/etc/ssh/sshd_config:99)</span></li><li><span class="tag info">SCORE</span><span>stock Ubuntu 24.04 with openssh-server: 24 of 48 checks passed</span></li></ul></section><section id="results" aria-labelledby="h-results"><h2 id="h-results">results</h2><div class="tbl"><table><thead><tr><th scope="col">Held-out test</th><th scope="col">Result</th></tr></thead><tbody><tr><td>SSH reader vs <code>sshd -T</code>, 1,000 random configs</td><td>19,000 of 19,000 settings match</td></tr><tr><td>Planted mistakes, 500 machines</td><td>1,047 of 1,050 found</td></tr><tr><td>Machines with a wrong fail</td><td>0 of 500</td></tr></tbody></table></div><p>The 3 misses were machines where two planted mistakes rewrote the same file, a simulator fault. The harmless twists include a risky SSH line placed after the safe one, which sshd ignores because the first value wins. 600 machines with damaged config files ran with <strong>0</strong> errors.</p></section><section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">honest limits</h2><div class="tbl"><table><thead><tr><th scope="col">Case</th><th scope="col">Weakness?</th><th scope="col">Said</th></tr></thead><tbody><tr><td><code>Match</code> block turns tunnels back on</td><td>yes</td><td>pass</td></tr><tr><td>sshd started with <code>-o PasswordAuthentication=yes</code></td><td>yes</td><td>pass</td></tr><tr><td><code>nullok</code> in a PAM file pulled in by <code>@include</code></td><td>yes</td><td>pass</td></tr><tr><td>Passwordless sudo for <code>/bin/bash</code> only</td><td>yes</td><td>pass</td></tr><tr><td>Firewall run by the cloud provider</td><td>no</td><td>fail</td></tr></tbody></table></div><div class="callout">It reads settings and does not test them, so anything overruled at run time is missed. <strong>A pass means the setting is what the check looks for, not that the machine is safe.</strong></div></section><section id="safety" aria-labelledby="h-safety"><h2 id="h-safety">safety</h2><p>Harden-Check only reads files and <code>/proc/sys</code> and never changes a setting. It never prints password hashes, only the names of accounts with an empty password field.</p></section>
+</main>
+<footer><div class="wrap">
+  <span>Built by Balamurugan <b>Devadarshan</b></span>
+  <span><a href="https://devadd2105-max.github.io/">Portfolio</a> · <a href="https://github.com/devadd2105-max/Harden-Check">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
